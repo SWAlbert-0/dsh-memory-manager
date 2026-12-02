@@ -15,13 +15,14 @@ assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml');
 assert.equal(pkg.dsh.client.platform, 'web');
 assert.equal(pkg.publishConfig.access, 'public');
 assert.equal(pkg.publishConfig.registry, 'https://registry.npmjs.org/');
-// 预发布版绝不能默认落到 latest：`npm publish` 不带 --tag 时，npm 会忽略
-// 版本号里的 -preview 后缀，把默认 tag 写成 latest，直接顶掉稳定版安装位。
-const isPrerelease = /^\d+\.\d+\.\d+-/.test(pkg.version);
+// publishConfig.tag 必须留空。npm 自带预发布保护：不带 --tag 时若版本含
+// 预发布后缀，会直接报 "You must specify a tag using --tag"。
+// 一旦在 publishConfig 里写了 tag，isDefaultTag 变为 false，这道保护就被绕过，
+// 预发布版会静默落到 latest 顶掉稳定安装位（npm 11 已实测）。
 assert.equal(
   pkg.publishConfig.tag,
-  isPrerelease ? 'preview' : 'latest',
-  `publishConfig.tag must be "${isPrerelease ? 'preview' : 'latest'}" for version ${pkg.version}`,
+  undefined,
+  'publishConfig.tag must stay unset so npm keeps its prerelease tag guard',
 );
 assert.deepEqual(pkg.dependencies || {}, {}, 'The plugin intentionally has no runtime dependencies');
 assert.deepEqual(pkg.optionalDependencies || {}, {});
