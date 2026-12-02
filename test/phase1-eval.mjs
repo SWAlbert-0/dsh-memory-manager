@@ -9,7 +9,7 @@ import { normalizeRecord, modelRecords, selectForInjection, packRecords, DEFAULT
 // claim to measure an LLM's answer quality or autonomous proactive reasoning.
 const root = await mkdtemp(join(tmpdir(), 'dsh-memory-eval-'));
 const beforeDir = process.env.DSH_MEMORY_DIR; process.env.DSH_MEMORY_DIR = root;
-const source = (await readFile(new URL('../lib/index.js', import.meta.url), 'utf8')).replace("from './shared.js'", 'from ' + JSON.stringify(new URL('../lib/shared.js', import.meta.url).href));
+const source = (await readFile(new URL('../lib/index.js', import.meta.url), 'utf8')).replace("from './shared.js'", 'from ' + JSON.stringify(new URL('../lib/shared.js', import.meta.url).href)).replace("from './nightly-runtime.js'", 'from ' + JSON.stringify(new URL('../lib/nightly-runtime.js', import.meta.url).href));
 const mod = await import('data:text/javascript;base64,' + Buffer.from(source + '\nexport { loadState, flush, projectForSession, registerTools };').toString('base64'));
 const tools = new Map(), events = new Map();
 const session = { id: 'synthetic-eval', header: { cwd: '/synthetic/alpha' } };
@@ -127,7 +127,7 @@ try {
   report.injection = { baselineRecallAt6: baselineRecallSum / injectionCases, taskRelevantRecallAt6: injectionRecallSum / injectionCases, totalChars: contextChars };
   assert.equal(hidden + wrongScope + stale, 0); assert.ok(report.injection.taskRelevantRecallAt6 > report.injection.baselineRecallAt6);
   const oldTools = new Map();
-  const oldSource = (await readFile(new URL('../lib/rollback/host.stage9-before-phase1.js', import.meta.url), 'utf8')).replace("from './shared.js'", 'from ' + JSON.stringify(new URL('../lib/shared.js', import.meta.url).href));
+  const oldSource = (await readFile(new URL('../lib/rollback/host.stage9-before-phase1.js', import.meta.url), 'utf8')).replace("from './shared.js'", 'from ' + JSON.stringify(new URL('../lib/shared.js', import.meta.url).href)).replace("from './nightly-runtime.js'", 'from ' + JSON.stringify(new URL('../lib/nightly-runtime.js', import.meta.url).href));
   const old = await import('data:text/javascript;base64,' + Buffer.from(oldSource + '\nexport { registerTools };').toString('base64'));
   old.registerTools({ tools: { register: t => oldTools.set(t.name, t) } });
   const schemaChars = map => JSON.stringify([...map.values()].map(({ name, description, parameters }) => ({ name, description, parameters }))).length;

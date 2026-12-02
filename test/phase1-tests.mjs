@@ -8,7 +8,7 @@ import { normalizeRecord, modelRecords, isCurrent, conflictingIds, selectForInje
 // Synthetic data only. Every production entry point runs against temporary storage.
 const root = await mkdtemp(join(tmpdir(), 'dsh-memory-phase1-'));
 const oldDir = process.env.DSH_MEMORY_DIR;
-const source = (await readFile(new URL('../lib/index.js', import.meta.url), 'utf8')).replace("from './shared.js'", 'from ' + JSON.stringify(new URL('../lib/shared.js', import.meta.url).href));
+const source = (await readFile(new URL('../lib/index.js', import.meta.url), 'utf8')).replace("from './shared.js'", 'from ' + JSON.stringify(new URL('../lib/shared.js', import.meta.url).href)).replace("from './nightly-runtime.js'", 'from ' + JSON.stringify(new URL('../lib/nightly-runtime.js', import.meta.url).href));
 let serial = 0, passed = 0, previous;
 async function fixture(seed) {
   if (previous) { process.env.DSH_MEMORY_DIR = previous.dir; await previous.mod.flush(); }

@@ -8,7 +8,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 const root = await mkdtemp(join(tmpdir(), 'dsh-memory-p0-'));
 const previousDir = process.env.DSH_MEMORY_DIR;
 process.env.DSH_MEMORY_DIR = root;
-const source = (await readFile(new URL('../lib/index.js', import.meta.url), 'utf8')).replace("from './shared.js'", 'from ' + JSON.stringify(new URL('../lib/shared.js', import.meta.url).href));
+const source = (await readFile(new URL('../lib/index.js', import.meta.url), 'utf8')).replace("from './shared.js'", 'from ' + JSON.stringify(new URL('../lib/shared.js', import.meta.url).href)).replace("from './nightly-runtime.js'", 'from ' + JSON.stringify(new URL('../lib/nightly-runtime.js', import.meta.url).href));
 const client = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8');
 const instances = [];
 let serial = 0;

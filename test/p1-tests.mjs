@@ -8,7 +8,7 @@ import { tokens, scoreRecord, searchMemories, strategyOf, digest, DEFAULT_SETTIN
 const root = await mkdtemp(join(tmpdir(), 'dsh-memory-p1-'));
 const oldDir = process.env.DSH_MEMORY_DIR, oldUser = process.env.USERPROFILE;
 process.env.DSH_MEMORY_DIR = join(root, 'store'); process.env.USERPROFILE = join(root, 'user');
-const source = (await readFile(new URL('../lib/index.js', import.meta.url), 'utf8')).replace("from './shared.js'", 'from ' + JSON.stringify(new URL('../lib/shared.js', import.meta.url).href));
+const source = (await readFile(new URL('../lib/index.js', import.meta.url), 'utf8')).replace("from './shared.js'", 'from ' + JSON.stringify(new URL('../lib/shared.js', import.meta.url).href)).replace("from './nightly-runtime.js'", 'from ' + JSON.stringify(new URL('../lib/nightly-runtime.js', import.meta.url).href));
 const mod = await import('data:text/javascript;base64,' + Buffer.from(source + '\nexport { loadState, flush, registerCapture, extractMemories, writeAgentsMd }; export const _pending = () => pendingCaptures;').toString('base64'));
 let passed = 0;
 async function test(name, run) { await run(); console.log('PASS ' + name); passed++; }

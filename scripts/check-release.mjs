@@ -19,9 +19,9 @@ assert.deepEqual(pkg.dependencies || {}, {}, 'The plugin intentionally has no ru
 assert.deepEqual(pkg.optionalDependencies || {}, {});
 for (const hook of ['preinstall', 'install', 'postinstall', 'prepare']) assert.equal(pkg.scripts?.[hook], undefined, 'No consumer install scripts');
 
-const allowed = ['lib/index.js', 'lib/client.js', 'lib/shared.js', 'cordis.patch.yml', 'locale/*.json', 'icon.svg', 'scripts/check-release.mjs', 'README.md', 'LICENSE'];
+const allowed = ['lib/index.js', 'lib/client.js', 'lib/shared.js', 'lib/nightly.js', 'lib/nightly-runtime.js', 'cordis.patch.yml', 'locale/*.json', 'icon.svg', 'scripts/check-release.mjs', 'README.md', 'LICENSE'];
 assert.deepEqual([...pkg.files].sort(), allowed.sort(), 'Only reviewed public resources may be packed');
-const required = ['package.json', 'lib/index.js', 'lib/client.js', 'lib/shared.js', 'cordis.patch.yml', 'locale/en.json', 'locale/zh.json', 'locale/zh-CN.json', 'icon.svg', 'scripts/check-release.mjs', 'README.md', 'LICENSE'];
+const required = ['package.json', 'lib/index.js', 'lib/client.js', 'lib/shared.js', 'lib/nightly.js', 'lib/nightly-runtime.js', 'cordis.patch.yml', 'locale/en.json', 'locale/zh.json', 'locale/zh-CN.json', 'icon.svg', 'scripts/check-release.mjs', 'README.md', 'LICENSE'];
 const realRoot = await realpath(root);
 for (const file of required) {
   const path = await realpath(resolve(root, file));
@@ -46,6 +46,9 @@ for (const locale of ['en', 'zh', 'zh-CN']) {
   const meta = JSON.parse(await load('locale/' + locale + '.json')).meta;
   assert.ok(meta.title?.trim() && meta.description?.trim());
 }
+const clientSource = await load('lib/client.js');
+assert.ok(!host.includes("case 'correct'") || clientSource.includes('rpc("correct"'), 'Simple correction must use exact CAS');
+assert.ok(!clientSource.includes("高级选项（格式与结构字段）"), 'Legacy advanced form must remain retired');
 const icon = await load('icon.svg');
 assert.ok(icon.includes('http://www.w3.org/2000/svg') && icon.includes('viewBox="0 0 64 64"'));
 assert.ok(Buffer.byteLength(icon) < 256 * 1024);

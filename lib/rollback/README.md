@@ -57,6 +57,20 @@ npm 作用域迁移基线：`client.stage22-before-npm-scope.js`、`package.stag
 - `shared.stage0-before-phase1.js`：项目/证据/时间字段与相关性选择之前，须与对应宿主快照一同恢复。
 - 恢复旧版会丢失项目隔离和有效期语义；保留新字段的数据不得继续用于旧版模型读取。
 
+## 仪表盘与夜间整理基线
+
+- `client.stage23-before-dashboard.js`：仪表盘、简化表单与夜间设置之前。
+- `host.stage8-before-nightly.js`：本次改造前的完整宿主基线（文件名与较早的 hidden-boundaries 基线不同，请勿混淆）。
+- 回退前必须导出完整记忆库。旧宿主不识别夜间配置、审计、游标及持久化候选，旧版落盘可能丢失这些字段；不能把代码回退当作数据回退。
+- 源码编辑不再直接更新 npm 安装；实际安装版本以插件管理器为准。
+
+## 产品减法基线
+
+- `client.stage24-before-product-simplification.js`：移除用户维护类型/标签/格式/高级选项、加入 correct 简化编辑与只读修改记录之前。
+- `host.stage11-before-product-simplification.js`：加入 correct CAS、持久化修改历史及夜间整理之前的完整宿主基线。
+- 当前源码是 `0.2.0-preview.2`。回退到旧 Host 后新库中的 `history`、`nightly` 与持久化 `pendingCaptures` 字段可能被旧版落盘丢弃；先导出完整备份，恢复代码后用替换导入恢复数据。
+- 简化 UI 不删除旧结构；但旧版 UI 会重新暴露高级字段，不能把回退当成数据清理。
+
 ## 回退命令
 
 在 `dsh-memory-manager` 目录下，把目标快照复制回对应文件即可（刷新试玩页生效；宿主端变更需重启 DSH）：

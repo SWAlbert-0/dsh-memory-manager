@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Memory Manager",
-    "description": "Manage persistent memories, project context, evidence, profiles and backups. Includes a memory panel and controlled Agent access."
+    "description": "Capture preferences and project context in one sentence, then review, correct, or pause memories. Includes automatic capture, nightly review, and backups."
   }
 }
