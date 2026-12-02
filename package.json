@@ -32,7 +32,7 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/",
-    "tag": "latest"
+    "tag": "preview"
   },
   "keywords": [
     "dsh",
