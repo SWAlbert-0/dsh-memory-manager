@@ -314,7 +314,7 @@ await test('UX11 rejected dirty navigation keeps keyboard focus on the selected 
   approve = false; button(tree, '记忆').props.onKeyDown({ key: 'ArrowRight', preventDefault() {} }); tree = render(exported.MemoryPage);
   assert.equal(button(tree, '记忆').props['aria-selected'], true); assert.deepEqual(focused, ['dshmem-tab-list']);
   approve = true; button(tree, '记忆').props.onKeyDown({ key: 'ArrowRight', preventDefault() {} }); tree = render(exported.MemoryPage);
-  assert.equal(button(tree, '全局规则').props['aria-selected'], true); assert.equal(focused.at(-1), 'dshmem-tab-agents');
+  assert.equal(button(tree, '召回与权限').props['aria-selected'], true); assert.equal(focused.at(-1), 'dshmem-tab-recall');
  } finally { delete context.document; }
 });
 await test('UX12 settings save is single-flight and exposes pending feedback', async () => {

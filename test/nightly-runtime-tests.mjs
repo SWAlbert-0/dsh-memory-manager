@@ -24,7 +24,7 @@ function fixture(options = {}) {
       yield { type: 'usage', usage: { inputTokens: 10, outputTokens: 5 } };
       yield { type: 'finish', reason: { kind: 'stop' } };
     } };
-  const runtime = createNightRuntime({ getStore: () => store, commit: next => { store = next; },
+  const runtime = createNightRuntime({ mayLearn: options.mayLearn, getStore: () => store, commit: next => { store = next; },
     save: async () => { saves++; if (options.failSave || options.failSaveAt === saves) throw new Error('disk full'); },
     getQuery: () => query, getLlm: () => llm,
     projectForSession: s => ({ id: s.header.cwd, path: s.header.cwd, name: s.header.cwd }),
@@ -118,4 +118,13 @@ test('cancel aborts model and prevents writes, configuration is single-flight', 
   const f = fixture({ respond: async function* (request) { entered(); await new Promise(resolve => request.signal.addEventListener('abort', resolve, { once: true })); yield { type: 'finish', reason: { kind: 'aborted' } }; } });
   f.runtime.start(); await started; assert.equal(f.runtime.start().ok, false); await assert.rejects(f.runtime.configure({ enabled: false }));
   f.runtime.cancel(); await f.runtime.wait(); assert.equal(f.store.nightly.runs[0].status, 'cancelled'); assert.equal(f.store.memories.length, 0); assert.equal(f.store.nightly.cursors.a, undefined); await f.runtime.dispose();
+});
+
+test('session permission excludes private sessions before any log read', async () => {
+  const f = fixture({ mayLearn: () => false });
+  f.runtime.start();
+  await f.runtime.wait();
+  assert.equal(f.stats().reads, 0);
+  assert.equal(f.stats().calls, 0);
+  await f.runtime.dispose();
 });
