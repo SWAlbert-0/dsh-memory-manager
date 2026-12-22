@@ -5,7 +5,7 @@ const fs = require('node:fs/promises');
 const assert = require('node:assert/strict');
 
 async function main() {
-  await fs.mkdir('../release-memory-0.3.0-preview.2', { recursive: true });
+  await fs.mkdir('../release-memory-0.3.0', { recursive: true });
   const dir = await fs.mkdtemp(join(require('node:os').tmpdir(), 'dsh-recall-ui-'));
   process.env.DSH_MEMORY_DIR = dir;
   const tools = new Map(), routes = new Map(), events = new Map(), cleanup = [];
@@ -80,7 +80,7 @@ async function main() {
       await p.setViewportSize({ width, height: 820 });
       const overflow = await p.locator('.dshmem-root').evaluate(el => el.scrollWidth - el.clientWidth);
       assert.ok(overflow <= 1, 'overflow at ' + width + ': ' + overflow);
-      await p.screenshot({ path: '../release-memory-0.3.0-preview.2/recall-' + width + '.png' });
+      await p.screenshot({ path: '../release-memory-0.3.0/recall-' + width + '.png' });
     }
     await tools.get('memory_write').execute({ text: '技术方案尽量附上可运行的小例子。' }, { agent: { id: 'session-example' } });
     await p.getByRole('tab', { name: '总览' }).click();
@@ -90,13 +90,13 @@ async function main() {
       await p.setViewportSize({ width, height: 850 });
       await p.locator('.mh-compose').waitFor();
       assert.ok(await p.locator('.dshmem-root').evaluate(el => el.scrollWidth - el.clientWidth <= 1));
-      await p.screenshot({ path: '../release-memory-0.3.0-preview.2/home-' + width + '.png' });
+      await p.screenshot({ path: '../release-memory-0.3.0/home-' + width + '.png' });
     }
     await p.setViewportSize({ width: 1100, height: 850 });
     await p.addStyleTag({ content: 'body{color-scheme:dark;--dsw-alias-bg-base:#171819;--dsw-alias-bg-layer-1:#222426;--dsw-alias-label-primary:#eceef2;--dsw-alias-label-secondary:#aeb4bc;--dsw-alias-border-l2:#383b40;--dsw-alias-brand-primary:#eceef2;--dsw-alias-interactive-bg-hover:#333639}' });
     await p.waitForFunction(() => getComputedStyle(document.querySelector('#mh-draft')).backgroundColor === 'rgb(34, 36, 38)');
     assert.notEqual(await toggle.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(140, 149, 165)');
-    await p.screenshot({ path: '../release-memory-0.3.0-preview.2/home-dark.png' });
+    await p.screenshot({ path: '../release-memory-0.3.0/home-dark.png' });
     await p.getByRole('button', { name: '保留', exact: true }).click();
     await p.locator('.mh-candidate').waitFor({ state: 'hidden' });
     assert.equal((await rpc('state')).pending.length, 0);
