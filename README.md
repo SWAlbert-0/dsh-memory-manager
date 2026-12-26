@@ -2,15 +2,15 @@
 
 DeepSeek Harness 长期记忆管理插件。通过 Web 面板和 Agent 工具管理跨会话的用户偏好、项目背景与重要事实。
 
-## 安装正式版 0.3.0
+## 0.3.1 兼容性更新
 
-[下载 v0.3.0 安装包](https://github.com/SWAlbert-0/dsh-memory-manager/releases/download/v0.3.0/DSH-Memory-Manager-0.3.0.zip)，解压后在 DSH 中使用 plugin_manager 的 install_bundle 安装包含 package.json 和 cordis.patch.yml 的目录。已安装旧版时，请先导出备份并避免重复挂载。也可以直接在插件管理器中安装 @albert-wu/dsh-memory-manager@0.3.0。
+已在 DSH 0.3.0-rc.5 和 0.4.0-alpha.1 的隔离服务中检查工具注册、会话事件和记忆注入。未配置模型时仍可手动管理和本地召回。升级前请先导出备份，避免重复挂载。
 
 自动提取会把筛选后的用户文本和有限的参考记忆发给配置的模型服务。使用敏感数据前请先检查自动发现和夜间整理设置。
 
 [查看总览截图（模拟数据）](https://github.com/SWAlbert-0/dsh-memory-manager/blob/v0.3.0/docs/home-1100.png) · [查看召回与权限](https://github.com/SWAlbert-0/dsh-memory-manager/blob/v0.3.0/docs/recall-1100.png)
 
-## 0.3.0 快速上手
+## 快速上手
 
 1. 打开「总览」，写下希望助手记住的一句话，选择「所有项目」或一个具体项目，点击「记住这条」。也可以按 Ctrl / ⌘ + Enter。
 2. 在「最近记忆」搜索，点击条目查看来源、编辑、常驻或停止使用。要找隐藏、失效和历史记录，请点「查看全部」。

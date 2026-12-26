@@ -37,7 +37,8 @@ async function isolated(t, llm) {
       () => ({ kind: 'allow', messages: [query].flat().map(content => ({ role: 'user', content })) }));
     const emit = (type, data) => events.get('session/event')(session, { type, data });
     await step();
-    return { rpc, tool, step, emit, boot };
+    return { rpc, tool, step, emit, boot, events, exec, session,
+      controls: async () => (await (await routes.get('/api/memory/state').fetch()).json()).sessionControls };
   }
   return boot();
 }
@@ -186,4 +187,27 @@ test('a brief continuation uses prior human intent and explicit tool lookup uses
   assert.equal((await step(['请编写 API', '请推荐午饭'])).messages.length, 2);
   await rpc('access', { id: 'session-a', mode: 'off' });
   assert.equal((await step(['请编写 API', '继续'])).messages.length, 2);
+});
+
+test('DSH enter preserves request series and skips aborted or rejected steps', async t => {
+  const { rpc, events, exec } = await isolated(t);
+  await rpc('add', { text: 'TypeScript', pinned: true });
+  const preStep = events.get('agent/pre-step');
+  const enter = { kind: 'enter', startsRequestSeries: true, messages: [{ role: 'user', content: 'TypeScript' }] };
+  const result = await preStep(exec, () => enter);
+  assert.equal(result.startsRequestSeries, true);
+  assert.equal(result.messages.at(-1).source.kind, 'memory');
+  assert.equal(enter.messages.length, 1);
+  assert.equal(await preStep({ ...exec, signal: AbortSignal.abort() }, () => enter), enter);
+  const reject = { kind: 'reject' };
+  assert.equal(await preStep(exec, () => reject), reject);
+});
+
+test('late disposal does not drop the replacement session from local recall', async t => {
+  const { events, session, controls } = await isolated(t);
+  const replacement = { id: session.id, header: { cwd: '/beta' } };
+  events.get('session/event')(replacement, { type: 'user/message', data: { content: 'TypeScript' } });
+  events.get('session/disposed')(session);
+  const current = (await controls()).find(row => row.id === session.id);
+  assert.equal(current.project, 'beta');
 });

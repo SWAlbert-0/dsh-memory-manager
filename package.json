@@ -1,6 +1,6 @@
 {
   "name": "@albert-wu/dsh-memory-manager",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "DeepSeek Harness 长期记忆管理插件：项目隔离、会话权限、按需召回、来源核对与夜间整理",
   "type": "module",
   "main": "lib/index.js",
